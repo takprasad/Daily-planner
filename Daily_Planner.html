@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<!-- saved from url=(0043)file:///D:/PlannerData/DailyPlanner(1).html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Planner</title>
+<meta name="theme-color" content="#faf6f0">
+<meta name="description" content="Daily planner with habit tracker">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Planner">
+<link id="manifestLink" rel="manifest" href="blob:null/92fff184-740a-4cb1-911a-413bd0de8ca3">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Patrick+Hand&display=swap');
+
+  :root {
+    --paper: #faf6f0;
+    --paper2: #f5efe4;
+    --paper3: #f0e8d8;
+    --ink: #2c2416;
+    --ink-light: #6b5c44;
+    --ink-faint: #b8a898;
+    --rule: #ddd0bc;
+    --accent: #c0392b;
+    --accent2: #27ae60;
+    --accent3: #2980b9;
+    --shadow: rgba(0,0,0,0.10);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Patrick Hand', cursive;
+    background: #ddd3c4;
+    background-image:
+      radial-gradient(ellipse at 15% 60%, #cfc3b0 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 15%, #c8bfb0 0%, transparent 50%);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .notebook {
+    width: 940px;
+    min-height: 93vh;
+    background: var(--paper);
+    border-radius: 8px;
+    box-shadow:
+      0 2px 0 #c4b49a,
+      0 4px 0 #b8a88e,
+      4px 8px 32px rgba(0,0,0,0.22);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .notebook::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      transparent, transparent 31px, var(--rule) 31px, var(--rule) 32px
+    );
+    background-position: 0 64px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 16px 32px 12px 32px;
+    border-bottom: 2px solid var(--rule);
+    position: relative; z-index: 2;
+    background: var(--paper);
+    display: flex; align-items: baseline;
+    justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  }
+  .app-title { font-family: 'Caveat', cursive; font-size: 38px; font-weight: 700; color: var(--ink); line-height: 1; }
+  .app-title span { color: var(--accent); }
+  .date-display { font-family: 'Caveat', cursive; font-size: 19px; color: var(--ink-light); }
+
+  /* TABS */
+  .tabs {
+    display: flex; padding: 0 32px;
+    background: var(--paper);
+    border-bottom: 2px solid var(--rule);
+    position: relative; z-index: 2;
+  }
+  .tab {
+    font-family: 'Caveat', cursive; font-size: 18px;
+    padding: 10px 22px 8px; cursor: pointer;
+    color: var(--ink-faint); border-bottom: 3px solid transparent;
+    position: relative; top: 2px; user-select: none; transition: color 0.15s;
+  }
+  .tab:hover { color: var(--ink-light); }
+  .tab.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 700; }
+
+  /* CONTENT */
+  .content {
+    flex: 1; overflow-y: auto;
+    padding: 18px 32px 32px 32px;
+    position: relative; z-index: 2;
+    scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
+  }
+  .content::-webkit-scrollbar { width: 5px; }
+  .content::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Caveat', cursive; font-size: 21px; color: var(--ink-light);
+    margin: 14px 0 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+
+  /* ══ TODAY — habit bar + timeline ══ */
+
+  /* Horizontal habit bar */
+  .habit-bar {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 12px 14px 10px;
+    background: var(--paper2);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    margin: 10px 0 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .habit-bar::-webkit-scrollbar { display: none; }
+
+  .hb-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    min-width: 56px;
+    transition: transform 0.15s;
+  }
+  .hb-pill:hover { transform: translateY(-2px); }
+
+  .hb-name {
+    font-family: 'Caveat', cursive;
+    font-size: 17px;
+    color: var(--ink-light);
+    text-align: center;
+    max-width: 80px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.1;
+  }
+
+  .hb-circle {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 2px solid var(--rule);
+    background: var(--paper);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Caveat', cursive;
+    font-size: 13px; color: var(--ink-faint);
+    transition: all 0.2s;
+    position: relative;
+  }
+  .hb-circle.done {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(39,174,96,0.35);
+  }
+
+  .hb-empty-note {
+    font-family: 'Caveat', cursive;
+    font-size: 14px; color: var(--ink-faint);
+    font-style: italic; padding: 4px 0;
+  }
+
+  /* Timeline */
+  .time-slot {
+    display: flex; align-items: stretch;
+    min-height: 44px; border-bottom: 1px dashed var(--rule);
+    position: relative;
+  }
+  .time-label {
+    font-family: 'Caveat', cursive; font-size: 13px; color: var(--ink-faint);
+    width: 50px; flex-shrink: 0; padding-top: 12px;
+    text-align: right; padding-right: 10px; user-select: none;
+  }
+  .time-label.now { color: var(--accent); font-weight: 700; font-size: 15px; }
+  .slot-tasks {
+    flex: 1; padding: 5px 0 5px 10px;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .task-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 3px 6px; border-radius: 3px;
+    transition: background 0.15s; font-size: 15px; color: var(--ink);
+  }
+  .task-item:hover { background: rgba(0,0,0,0.04); }
+  .task-item.done .task-text { text-decoration: line-through; color: var(--ink-faint); }
+  .task-cb {
+    width: 15px; height: 15px;
+    border: 2px solid var(--ink-light); border-radius: 50%;
+    flex-shrink: 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .task-item.done .task-cb { background: var(--accent2); border-color: var(--accent2); }
+  .task-item.done .task-cb::after { content: '✓'; font-size: 9px; color: white; font-weight: bold; }
+  .task-del {
+    margin-left: auto; opacity: 0; cursor: pointer;
+    color: var(--ink-faint); font-size: 13px; padding: 0 3px;
+    transition: opacity 0.15s;
+  }
+  .task-item:hover .task-del { opacity: 1; }
+  .now-line {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: var(--accent); z-index: 5; pointer-events: none;
+  }
+  .now-line::before {
+    content: ''; position: absolute; left: 48px; top: -4px;
+    width: 10px; height: 10px; background: var(--accent); border-radius: 50%;
+  }
+
+
+
+  /* ══ PLAN PANEL ══ */
+  .add-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .ink-input {
+    flex: 1; background: transparent; border: none;
+    border-bottom: 1.5px solid var(--ink-faint);
+    font-family: 'Patrick Hand', cursive; font-size: 16px; color: var(--ink);
+    padding: 6px 4px; outline: none; transition: border-color 0.2s;
+  }
+  .ink-input:focus { border-bottom-color: var(--ink); }
+  .ink-input::placeholder { color: var(--ink-faint); font-style: italic; }
+  select.ink-input { cursor: pointer; flex: 0 0 88px; font-size: 14px; }
+  .ink-btn {
+    background: var(--ink); color: var(--paper); border: none;
+    padding: 7px 16px; font-family: 'Caveat', cursive; font-size: 17px;
+    border-radius: 4px; cursor: pointer; transition: all 0.18s; white-space: nowrap;
+  }
+  .ink-btn:hover { background: var(--accent); transform: translateY(-1px); }
+  .ink-btn.sec { background: transparent; color: var(--ink); border: 1.5px solid var(--ink-light); }
+  .ink-btn.sec:hover { background: var(--ink); color: var(--paper); }
+  .ink-btn.danger { border-color: var(--accent); color: var(--accent); }
+  .ink-btn.danger:hover { background: var(--accent); color: white; }
+  .planned-task {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 6px; border-bottom: 1px dashed var(--rule);
+    font-size: 15px; color: var(--ink);
+  }
+  .time-badge {
+    font-family: 'Caveat', cursive; font-size: 12px; color: white;
+    background: var(--ink-light); padding: 1px 7px; border-radius: 10px; flex-shrink: 0;
+  }
+  .pdel { margin-left: auto; cursor: pointer; color: var(--ink-faint); font-size: 13px; opacity: 0; transition: opacity 0.15s; }
+  .planned-task:hover .pdel { opacity: 1; }
+  .note-area {
+    width: 100%; min-height: 100px; background: transparent; border: none;
+    border-bottom: 1.5px solid var(--ink-faint);
+    font-family: 'Patrick Hand', cursive; font-size: 16px; color: var(--ink);
+    resize: vertical; outline: none; line-height: 32px; padding: 4px;
+  }
+
+  /* ══ HABITS PANEL ══ */
+  .habit-card {
+    background: var(--paper2); border: 1px solid var(--rule);
+    border-radius: 7px; padding: 13px 14px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer; transition: all 0.18s; position: relative;
+  }
+  .habit-card:hover { box-shadow: 2px 3px 10px var(--shadow); transform: translateY(-1px); }
+  .habit-card.checked { border-left: 4px solid var(--accent2); }
+  .hc-check {
+    width: 28px; height: 28px; border: 2.5px solid var(--ink-light);
+    border-radius: 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; transition: all 0.18s;
+  }
+  .habit-card.checked .hc-check { background: var(--accent2); border-color: var(--accent2); color: white; }
+  .hc-info { flex: 1; }
+  .hc-name { font-family: 'Caveat', cursive; font-size: 20px; color: var(--ink); font-weight: 600; line-height: 1.1; }
+  .hc-meta { font-size: 13px; color: var(--ink-faint); margin-top: 3px; display: flex; align-items: center; gap: 5px; }
+  .hc-dots { display: flex; gap: 3px; }
+  .hc-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rule); }
+  .hc-dot.done { background: var(--accent2); }
+  .hc-dot.today-empty { border: 2px solid var(--accent2); background: transparent; }
+  .hc-streak {
+    display: flex; flex-direction: column; align-items: center;
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 7px; padding: 5px 12px; min-width: 60px;
+  }
+  .hc-num { font-family: 'Caveat', cursive; font-size: 28px; font-weight: 700; color: var(--accent); line-height: 1; }
+  .hc-lbl { font-size: 11px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.3px; }
+  .hc-del { position: absolute; top: 8px; right: 10px; opacity: 0; cursor: pointer; font-size: 13px; color: var(--ink-faint); transition: opacity 0.15s; }
+  .habit-card:hover .hc-del { opacity: 1; }
+
+  /* ══ DATA PANEL ══ */
+  .info-box {
+    background: var(--paper2); border: 1px dashed var(--ink-faint);
+    border-radius: 6px; padding: 14px 16px;
+    font-size: 14px; color: var(--ink-light); line-height: 1.8; margin-bottom: 14px;
+  }
+  .info-box code {
+    background: var(--paper3); padding: 1px 5px; border-radius: 3px;
+    font-size: 12px; color: var(--accent3); border: 1px solid var(--rule);
+  }
+  .info-box strong { color: var(--ink); }
+  .folder-path { font-family: monospace; font-size: 13px; color: var(--accent3); word-break: break-all; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+
+  .empty { font-family: 'Caveat', cursive; font-size: 18px; color: var(--ink-faint); text-align: center; padding: 28px 0; font-style: italic; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 16px; right: 20px;
+    font-family: 'Caveat', cursive; font-size: 15px;
+    color: var(--ink-light); background: var(--paper2);
+    border: 1px solid var(--rule); border-radius: 20px;
+    padding: 6px 16px; opacity: 0; transition: opacity 0.35s;
+    pointer-events: none; z-index: 99; box-shadow: 0 2px 8px var(--shadow);
+  }
+  .toast.show { opacity: 1; }
+
+  /* PIN NOTE */
+  .pin-note {
+    font-family: 'Caveat', cursive; font-size: 13px; color: var(--ink-faint);
+    text-align: center; padding: 7px; border-top: 1px solid var(--rule);
+    background: var(--paper2); position: relative; z-index: 2;
+  }
+</style>
+</head>
+<body>
+
+<div class="notebook">
+
+  <div class="header">
+    <div class="app-title">My <span>Planner</span></div>
+    <div class="date-display" id="dateDisplay">Monday, 9 March 2026</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(&#39;today&#39;)">📋 Today</div>
+    <div class="tab" onclick="switchTab(&#39;plan&#39;)">✏️ Plan Tomorrow</div>
+    <div class="tab" onclick="switchTab(&#39;habits&#39;)">🌱 Habits</div>
+    <div class="tab" onclick="switchTab(&#39;data&#39;)">💾 Data</div>
+  </div>
+
+  <div class="content">
+
+    <!-- TODAY -->
+    <div class="panel active" id="panel-today">
+      <div class="habit-bar" id="habitBar"><span class="hb-empty-note">No habits yet — add some in the 🌱 Habits tab</span></div>
+      <div class="section-title">Today's Schedule</div>
+      <div id="timeline"><div class="empty">No tasks for today.<br>Use ✏️ Plan Tomorrow to schedule tasks!</div></div>
+    </div>
+
+    <!-- PLAN TOMORROW -->
+    <div class="panel" id="panel-plan">
+      <div class="section-title">Plan for <span id="tomorrowLabel" style="color:var(--accent);margin-left:4px">Tuesday, 10 March</span></div>
+      <div class="add-row">
+        <input class="ink-input" id="newTaskText" placeholder="What needs to be done?" type="text">
+        <select class="ink-input" id="newTaskHour"><option value="0">12 AM</option><option value="1">1 AM</option><option value="2">2 AM</option><option value="3">3 AM</option><option value="4">4 AM</option><option value="5">5 AM</option><option value="6">6 AM</option><option value="7">7 AM</option><option value="8">8 AM</option><option value="9">9 AM</option><option value="10">10 AM</option><option value="11">11 AM</option><option value="12">12 PM</option><option value="13">1 PM</option><option value="14">2 PM</option><option value="15">3 PM</option><option value="16">4 PM</option><option value="17">5 PM</option><option value="18">6 PM</option><option value="19">7 PM</option><option value="20">8 PM</option><option value="21">9 PM</option><option value="22">10 PM</option><option value="23">11 PM</option></select>
+        <button class="ink-btn" onclick="addPlannedTask()">+ Add</button>
+      </div>
+      <div id="plannedList"><div class="empty">Nothing planned yet for tomorrow.</div></div>
+      <div class="section-title" style="margin-top:22px">📝 Notes for tomorrow</div>
+      <textarea class="note-area" id="tomorrowNotes" placeholder="Any notes, reminders, ideas…"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="ink-btn" onclick="saveAll()">💾 Save</button>
+      </div>
+    </div>
+
+    <!-- HABITS -->
+    <div class="panel" id="panel-habits">
+      <div class="section-title">Daily Habits</div>
+      <div id="habitsList"></div>
+      <div class="add-row" style="margin-top:14px">
+        <input class="ink-input" id="newHabitName" placeholder="New habit name…" type="text">
+        <button class="ink-btn" onclick="addHabit()">+ Add Habit</button>
+      </div>
+    </div>
+
+    <!-- DATA -->
+    <div class="panel" id="panel-data">
+      <div class="section-title">💾 Data &amp; Files</div>
+
+      <div class="info-box">
+        <strong>💾 Storage:</strong> All data is saved automatically in your browser's localStorage.<br>
+        Use <strong>JSON Backup</strong> to export your data, and <strong>Import JSON</strong> to restore it on another device or browser.
+      </div>
+
+      <div class="btn-row">
+        <button class="ink-btn sec" onclick="exportJSON()">📤 JSON Backup</button>
+        <button class="ink-btn sec" onclick="document.getElementById('importFile').click()">📥 Import JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+        <button class="ink-btn sec danger" onclick="clearAll()" style="margin-left:auto">🗑 Clear All</button>
+      </div>
+
+      <div class="section-title">📊 Stats</div>
+      <div class="info-box" id="statsBox"></div>
+    </div>
+
+  </div>
+
+  <div class="pin-note">📌 Chrome: ⋮ → More tools → Create shortcut → Open as window → pin to taskbar</div>
+</div>
+
+<div class="toast" id="toast">✓ Saved</div>
+
+<script>
+// ════════════════════════════
+// DATA
+// ════════════════════════════
+const KEY = 'plannerData_v3';
+function today() { return new Date().toISOString().split('T')[0]; }
+function tomorrow() { const d=new Date(); d.setDate(d.getDate()+1); return d.toISOString().split('T')[0]; }
+function loadData() {
+  try { const r=localStorage.getItem(KEY); if(r) return JSON.parse(r); } catch(e){}
+  return { tasks:{}, notes:{}, habits:[], habitLogs:{} };
+}
+function persist() { localStorage.setItem(KEY, JSON.stringify(appData)); toast('✓ Saved'); }
+let appData = loadData();
+
+// Auto-save (browser only — no TXT downloads)
+function autoTxt(type) { /* data already persisted to localStorage */ }
+
+// ════════════════════════════
+// UTILS
+// ════════════════════════════
+function uid() { return Math.random().toString(36).substr(2,9); }
+function toast(msg) {
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t=setTimeout(()=>el.classList.remove('show'),1800);
+}
+function fmtHour(h) {
+  if(h===0) return '12 AM'; if(h<12) return h+' AM';
+  if(h===12) return '12 PM'; return (h-12)+' PM';
+}
+function fmtDate(iso) {
+  return new Date(iso+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+}
+function escH(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ════════════════════════════
+// HEADER
+// ════════════════════════════
+function updateHeader() {
+  document.getElementById('dateDisplay').textContent =
+    new Date(today()+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('tomorrowLabel').textContent = fmtDate(tomorrow());
+}
+
+// ════════════════════════════
+// TABS
+// ════════════════════════════
+function switchTab(name) {
+  const names=['today','plan','habits','data'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',names[i]===name));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='today')  { renderHabitBar(); renderTimeline(); }
+  if(name==='plan')   renderPlanned();
+  if(name==='habits') renderHabits();
+  if(name==='data')   renderStats();
+}
+
+// ════════════════════════════
+// TIMELINE
+// ════════════════════════════
+function renderTimeline() {
+  const c = document.getElementById('timeline');
+  c.innerHTML = '';
+  const tasks = appData.tasks[today()]||[];
+  const now = new Date();
+  const curH = now.getHours(), curM = now.getMinutes();
+  if (!tasks.length) {
+    c.innerHTML='<div class="empty">No tasks for today.<br>Use ✏️ Plan Tomorrow to schedule tasks!</div>';
+    return;
+  }
+  const byH={};
+  tasks.forEach(t=>{ if(!byH[t.hour])byH[t.hour]=[]; byH[t.hour].push(t); });
+  const hours=Object.keys(byH).map(Number).sort((a,b)=>a-b);
+  const minH=Math.min(hours[0],curH), maxH=Math.max(hours[hours.length-1],curH);
+  for(let h=minH;h<=maxH;h++) {
+    const row=document.createElement('div'); row.className='time-slot';
+    const lbl=document.createElement('div');
+    lbl.className='time-label'+(h===curH?' now':'');
+    lbl.textContent=fmtHour(h);
+    row.appendChild(lbl);
+    const area=document.createElement('div'); area.className='slot-tasks';
+    (byH[h]||[]).forEach(task=>{
+      const el=document.createElement('div');
+      el.className='task-item'+(task.done?' done':'');
+      el.innerHTML=`<div class="task-cb" onclick="toggleTask('${escH(task.id)}')"></div>
+        <span class="task-text">${escH(task.text)}</span>
+        <span class="task-del" onclick="deleteTask('${escH(task.id)}')">✕</span>`;
+      area.appendChild(el);
+    });
+    row.appendChild(area);
+    if(h===curH){
+      const line=document.createElement('div');
+      line.className='now-line';
+      line.style.top=Math.round((curM/60)*44)+'px';
+      row.appendChild(line);
+    }
+    c.appendChild(row);
+  }
+}
+function toggleTask(id) {
+  const t=appData.tasks[today()]; if(!t) return;
+  const task=t.find(x=>x.id===id);
+  if(task){ task.done=!task.done; persist(); renderTimeline(); autoTxt('day'); }
+}
+function deleteTask(id) {
+  if(!appData.tasks[today()]) return;
+  appData.tasks[today()]=appData.tasks[today()].filter(x=>x.id!==id);
+  persist(); renderTimeline(); autoTxt('day');
+}
+
+// ════════════════════════════
+// HABIT BAR (Today page)
+// ════════════════════════════
+function renderHabitBar() {
+  const bar = document.getElementById('habitBar');
+  bar.innerHTML = '';
+
+  if (!appData.habits.length) {
+    bar.innerHTML = '<span class="hb-empty-note">No habits yet — add some in the 🌱 Habits tab</span>';
+    return;
+  }
+
+  appData.habits.forEach(h => {
+    const checked = (appData.habitLogs[today()] || []).includes(h.id);
+    const streak = getStreak(h.id);
+
+    const pill = document.createElement('div');
+    pill.className = 'hb-pill';
+    pill.title = checked ? `${h.name} — ${streak} day streak` : h.name;
+    pill.onclick = () => { toggleHabit(h.id); };
+
+    pill.innerHTML = `
+      <div class="hb-name">${escH(h.name)}</div>
+      <div class="hb-circle ${checked ? 'done' : ''}">${checked ? streak : '○'}</div>
+    `;
+    bar.appendChild(pill);
+  });
+}
+
+// ════════════════════════════
+// PLAN TOMORROW
+// ════════════════════════════
+function buildHourSelect() {
+  const sel=document.getElementById('newTaskHour');
+  for(let h=0;h<24;h++){
+    const o=document.createElement('option');
+    o.value=h; o.textContent=fmtHour(h); sel.appendChild(o);
+  }
+  sel.value=new Date().getHours();
+}
+function addPlannedTask() {
+  const text=document.getElementById('newTaskText').value.trim();
+  const hour=parseInt(document.getElementById('newTaskHour').value);
+  if(!text) return;
+  const tm=tomorrow();
+  if(!appData.tasks[tm]) appData.tasks[tm]=[];
+  appData.tasks[tm].push({id:uid(),text,hour,done:false});
+  persist();
+  document.getElementById('newTaskText').value='';
+  renderPlanned();
+}
+function renderPlanned() {
+  const list=document.getElementById('plannedList'); list.innerHTML='';
+  const tasks=(appData.tasks[tomorrow()]||[]).slice().sort((a,b)=>a.hour-b.hour);
+  if(!tasks.length){ list.innerHTML='<div class="empty">Nothing planned yet for tomorrow.</div>'; }
+  else {
+    tasks.forEach(t=>{
+      const row=document.createElement('div'); row.className='planned-task';
+      row.innerHTML=`<span class="time-badge">${fmtHour(t.hour)}</span>
+        <span>${escH(t.text)}</span>
+        <span class="pdel" onclick="deletePlannedTask('${escH(t.id)}')">✕</span>`;
+      list.appendChild(row);
+    });
+  }
+  document.getElementById('tomorrowNotes').value=appData.notes[tomorrow()]||'';
+}
+function deletePlannedTask(id) {
+  const tm=tomorrow(); if(!appData.tasks[tm]) return;
+  appData.tasks[tm]=appData.tasks[tm].filter(x=>x.id!==id);
+  persist(); renderPlanned();
+}
+function saveAll() {
+  persist();
+}
+
+// ════════════════════════════
+// HABITS
+// ════════════════════════════
+function addHabit() {
+  const name=document.getElementById('newHabitName').value.trim(); if(!name) return;
+  appData.habits.push({id:uid(),name,createdAt:today()});
+  persist();
+  document.getElementById('newHabitName').value='';
+  renderHabits(); renderHabitBar();
+  autoTxt('habits');
+}
+function toggleHabit(id) {
+  const t=today();
+  if(!appData.habitLogs[t]) appData.habitLogs[t]=[];
+  const idx=appData.habitLogs[t].indexOf(id);
+  if(idx===-1) appData.habitLogs[t].push(id); else appData.habitLogs[t].splice(idx,1);
+  persist(); renderHabits(); renderHabitBar();
+  autoTxt('both');
+}
+function deleteHabit(id) {
+  if(!confirm('Delete this habit and all its streak data?')) return;
+  appData.habits=appData.habits.filter(h=>h.id!==id);
+  Object.keys(appData.habitLogs).forEach(d=>{ appData.habitLogs[d]=appData.habitLogs[d].filter(x=>x!==id); });
+  persist(); renderHabits(); renderHabitBar();
+  autoTxt('habits');
+}
+function getStreak(hid) {
+  const t=today();
+  const todayDone=(appData.habitLogs[t]||[]).includes(hid);
+  let streak=todayDone?1:0;
+  const d=new Date(); d.setDate(d.getDate()-1);
+  for(let i=0;i<365;i++){
+    const iso=d.toISOString().split('T')[0];
+    if((appData.habitLogs[iso]||[]).includes(hid)) streak++; else break;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+function getLast7(hid) {
+  const result=[]; const d=new Date();
+  for(let i=6;i>=0;i--){
+    const dd=new Date(d); dd.setDate(dd.getDate()-i);
+    const iso=dd.toISOString().split('T')[0];
+    result.push({iso, done:(appData.habitLogs[iso]||[]).includes(hid), isToday:iso===today()});
+  }
+  return result;
+}
+function renderHabits() {
+  const list=document.getElementById('habitsList'); list.innerHTML='';
+  if(!appData.habits.length){ list.innerHTML='<div class="empty">No habits yet. Add one below!</div>'; return; }
+  appData.habits.forEach(h=>{
+    const checked=(appData.habitLogs[today()]||[]).includes(h.id);
+    const streak=getStreak(h.id);
+    const last7=getLast7(h.id);
+    const emoji=streak>=30?'🔥':streak>=7?'⚡':streak>=3?'✨':'○';
+    const card=document.createElement('div');
+    card.className='habit-card'+(checked?' checked':'');
+    card.onclick=e=>{ if(!e.target.classList.contains('hc-del')) toggleHabit(h.id); };
+    const dots=last7.map(d=>{
+      let cls='hc-dot'; if(d.done) cls+=' done'; else if(d.isToday) cls+=' today-empty';
+      return `<div class="${cls}"></div>`;
+    }).join('');
+    card.innerHTML=`
+      <div class="hc-check">${checked?'✓':''}</div>
+      <div class="hc-info">
+        <div class="hc-name">${escH(h.name)}</div>
+        <div class="hc-meta">Last 7 days: <div class="hc-dots">${dots}</div></div>
+      </div>
+      <div class="hc-streak">
+        <div class="hc-num">${streak}</div>
+        <div class="hc-lbl">${emoji} streak</div>
+      </div>
+      <span class="hc-del" onclick="deleteHabit('${escH(h.id)}')">🗑</span>`;
+    list.appendChild(card);
+  });
+}
+
+// ════════════════════════════
+// DATA PANEL
+// ════════════════════════════
+function renderStats() {
+  const all=Object.values(appData.tasks).flat();
+  const top=appData.habits.reduce((m,h)=>Math.max(m,getStreak(h.id)),0);
+  document.getElementById('statsBox').innerHTML=`
+    📋 Total tasks planned: <b>${all.length}</b><br>
+    ✅ Tasks completed: <b>${all.filter(t=>t.done).length}</b><br>
+    📅 Days with tasks: <b>${Object.keys(appData.tasks).length}</b><br>
+    🏆 Best habit streak: <b>${top} days</b><br>
+    🌱 Habits tracked: <b>${appData.habits.length}</b>`;
+}
+function exportJSON() {
+  const blob=new Blob([JSON.stringify(appData,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='planner-backup-'+today()+'.json'; a.click(); URL.revokeObjectURL(a.href);
+}
+function importJSON(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try {
+      const p=JSON.parse(ev.target.result);
+      if(p.tasks&&p.habits){ appData=p; persist(); renderTimeline(); renderHabitBar(); renderPlanned(); renderHabits(); renderStats(); alert('Imported!'); }
+      else alert('Invalid file.');
+    } catch(err){ alert('Parse error: '+err.message); }
+  };
+  reader.readAsText(file);
+}
+function clearAll() {
+  if(!confirm('Delete ALL planner data? Cannot be undone.')) return;
+  appData={tasks:{},notes:{},habits:[],habitLogs:{}};
+  persist(); renderTimeline(); renderHabitBar(); renderPlanned(); renderHabits(); renderStats();
+}
+
+// ════════════════════════════
+// KEYBOARD
+// ════════════════════════════
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(document.activeElement.id==='newTaskText') addPlannedTask();
+    if(document.activeElement.id==='newHabitName') addHabit();
+  }
+});
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('tomorrowNotes').addEventListener('input',function(){
+    appData.notes[tomorrow()]=this.value; persist();
+  });
+});
+
+// ════════════════════════════
+// INIT
+// ════════════════════════════
+updateHeader();
+buildHourSelect();
+renderHabitBar();
+renderTimeline();
+renderPlanned();
+
+setInterval(()=>{
+  if(document.getElementById('panel-today').classList.contains('active')) renderTimeline();
+},60000);
+
+// ════════════════════════════
+// PWA — inline manifest + SW
+// ════════════════════════════
+(function() {
+  // Build SVG icon as data URI (notebook with pen)
+  const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="80" fill="#faf6f0"/>
+    <rect x="80" y="60" width="352" height="392" rx="18" fill="#f5efe4" stroke="#ddd0bc" stroke-width="8"/>
+    <line x1="80" y1="160" x2="432" y2="160" stroke="#ddd0bc" stroke-width="6"/>
+    <line x1="80" y1="220" x2="432" y2="220" stroke="#ddd0bc" stroke-width="6"/>
+    <line x1="80" y1="280" x2="432" y2="280" stroke="#ddd0bc" stroke-width="6"/>
+    <line x1="80" y1="340" x2="432" y2="340" stroke="#ddd0bc" stroke-width="6"/>
+    <rect x="80" y="60" width="60" height="392" rx="0" fill="#e8d8c0"/>
+    <rect x="80" y="60" width="60" height="392" rx="0" fill="none" stroke="#ddd0bc" stroke-width="4"/>
+    <text x="256" y="130" font-family="Georgia,serif" font-size="80" font-weight="bold" fill="#c0392b" text-anchor="middle">P</text>
+  </svg>`;
+  const iconUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
+
+  // Inline manifest as data URI
+  const manifest = {
+    name: 'Daily Planner',
+    short_name: 'Planner',
+    description: 'Daily planner with habit tracker and streak counter',
+    start_url: '.',
+    display: 'standalone',
+    background_color: '#faf6f0',
+    theme_color: '#faf6f0',
+    orientation: 'portrait-primary',
+    icons: [
+      { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+      { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+    ]
+  };
+  const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+  const manifestUrl = URL.createObjectURL(manifestBlob);
+  document.getElementById('manifestLink').href = manifestUrl;
+
+  // Inline service worker via blob
+  const swCode = `
+    const CACHE = 'planner-v1';
+    self.addEventListener('install', e => {
+      self.skipWaiting();
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', self.location.href])));
+    });
+    self.addEventListener('activate', e => {
+      e.waitUntil(clients.claim());
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+    });
+  `;
+  const swBlob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(swBlob);
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register(swUrl, { type: 'classic' })
+      .then(() => console.log('SW registered'))
+      .catch(e => console.warn('SW failed (normal for file://):', e.message));
+  }
+
+  // Show install prompt when available
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    // Show install banner
+    const banner = document.getElementById('installBanner');
+    if (banner) banner.style.display = 'flex';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    const banner = document.getElementById('installBanner');
+    if (banner) banner.style.display = 'none';
+    deferredPrompt = null;
+  });
+
+  window.triggerInstall = function() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+    }
+  };
+})();
+</script>
+<!-- PWA Install Banner -->
+<div id="installBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#2c2416;color:#faf6f0;padding:12px 24px;align-items:center;justify-content:space-between;gap:12px;z-index:999;font-family:&#39;Caveat&#39;,cursive;font-size:18px;box-shadow:0 -2px 12px rgba(0,0,0,0.2);">
+  <span>📌 Install Daily Planner as a desktop app!</span>
+  <div style="display:flex;gap:10px;flex-shrink:0">
+    <button onclick="triggerInstall()" style="background:#c0392b;color:white;border:none;padding:7px 18px;border-radius:4px;font-family:&#39;Caveat&#39;,cursive;font-size:17px;cursor:pointer;">Install Now</button>
+    <button onclick="document.getElementById(&#39;installBanner&#39;).style.display=&#39;none&#39;" style="background:transparent;color:#b8a898;border:1px solid #6b5c44;padding:7px 14px;border-radius:4px;font-family:&#39;Caveat&#39;,cursive;font-size:17px;cursor:pointer;">Later</button>
+  </div>
+</div>
+
+
+
+</body></html>
